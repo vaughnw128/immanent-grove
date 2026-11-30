@@ -1,0 +1,21 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: temporal
+  namespace: applications
+spec:
+  name: temporal
+  owner: temporal-app
+  cluster:
+    name: grove-cluster
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: temporal-visibility
+  namespace: applications
+spec:
+  name: temporal_visibility
+  owner: temporal-app
+  cluster:
+    name: grove-cluster

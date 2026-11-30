@@ -19,6 +19,10 @@ spec:
       - cnpg-system
       - controllers
       - flux-system
+    - key: app.kubernetes.io/name
+      operator: NotIn
+      values:
+      - democratic-csi
   kprobes:
   - call: sys_init_module
     syscall: true
@@ -62,6 +66,10 @@ spec:
       - cnpg-system
       - controllers
       - flux-system
+    - key: app.kubernetes.io/name
+      operator: NotIn
+      values:
+      - democratic-csi
   kprobes:
   - call: sys_setns
     syscall: true
@@ -123,6 +131,10 @@ spec:
       - cnpg-system
       - controllers
       - flux-system
+    - key: app.kubernetes.io/name
+      operator: NotIn
+      values:
+      - democratic-csi
   kprobes:
   - call: security_file_permission
     syscall: false
@@ -196,6 +208,10 @@ spec:
       - cnpg-system
       - controllers
       - flux-system
+    - key: app.kubernetes.io/name
+      operator: NotIn
+      values:
+      - democratic-csi
   kprobes:
   - call: security_bprm_check
     syscall: false

@@ -1,0 +1,8 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: temporal
+  namespace: applications
+spec:
+  interval: 24h
+  url: https://go.temporal.io/helm-charts

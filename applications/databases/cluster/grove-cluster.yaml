@@ -41,3 +41,9 @@ spec:
           - pg_signal_backend
         passwordSecret:
           name: discsync-pg-app
+      - name: temporal-app
+        ensure: present
+        login: true
+        superuser: false
+        passwordSecret:
+          name: temporal-pg-app

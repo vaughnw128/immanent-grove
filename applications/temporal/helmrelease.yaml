@@ -1,0 +1,78 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: temporal
+  namespace: applications
+spec:
+  interval: 30m
+  chart:
+    spec:
+      reconcileStrategy: Revision
+      chart: temporal
+      version: "1.8.0"
+      sourceRef:
+        kind: HelmRepository
+        name: temporal
+        namespace: applications
+      interval: 12h
+  values:
+    server:
+      replicaCount: 1
+      metrics:
+        serviceMonitor:
+          enabled: true
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          memory: 512Mi
+      config:
+        logLevel: info
+        persistence:
+          defaultStore: default
+          visibilityStore: visibility
+          numHistoryShards: 4
+          datastores:
+            default:
+              sql:
+                pluginName: postgres12
+                databaseName: temporal
+                connectAddr: grove-cluster-rw.applications.svc.cluster.local:5432
+                connectProtocol: tcp
+                user: temporal-app
+                existingSecret: temporal-pg-app
+                secretKey: password
+                maxConns: 10
+                maxIdleConns: 10
+                maxConnLifetime: 1h
+            visibility:
+              sql:
+                pluginName: postgres12
+                databaseName: temporal_visibility
+                connectAddr: grove-cluster-rw.applications.svc.cluster.local:5432
+                connectProtocol: tcp
+                user: temporal-app
+                existingSecret: temporal-pg-app
+                secretKey: password
+                maxConns: 10
+                maxIdleConns: 10
+                maxConnLifetime: 1h
+        namespaces:
+          create: true
+          useHelmHooks: false
+          namespace:
+            - name: default
+              retention: 7d
+    schema:
+      useHelmHooks: false
+    admintools:
+      enabled: true
+    web:
+      enabled: true
+      resources:
+        requests:
+          cpu: 25m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
