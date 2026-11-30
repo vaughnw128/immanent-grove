@@ -30,7 +30,8 @@ spec:
         bazarr.internal.vw-ops.net,
         autobrr.internal.vw-ops.net,
         seerr.internal.vw-ops.net,
-        profilarr.internal.vw-ops.net
+        profilarr.internal.vw-ops.net,
+        unpackerr.internal.vw-ops.net
   listeners:
   - name: http
     protocol: HTTP
