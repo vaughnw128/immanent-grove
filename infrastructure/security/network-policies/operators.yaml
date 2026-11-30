@@ -28,6 +28,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: operators
+      authentication:
+        mode: required
   egress:
     - toEndpoints:
         - matchLabels:
@@ -58,6 +60,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: applications
+      authentication:
+        mode: required
 ---
 # Allow Cilium Gateway API / Envoy to reach operator backends (1password-connect).
 # Cilium's envoy runs on the host network, so traffic appears as 'host' entity.
@@ -76,6 +80,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: kube-system
+      authentication:
+        mode: required
 ---
 # Allow the Kubernetes API server to reach operator webhooks
 # (external-secrets validating/mutating webhooks).
@@ -95,6 +101,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: kube-system
+      authentication:
+        mode: required
 ---
 # Allow Prometheus to scrape operator pods
 apiVersion: cilium.io/v2
@@ -108,3 +116,5 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: monitoring
+      authentication:
+        mode: required

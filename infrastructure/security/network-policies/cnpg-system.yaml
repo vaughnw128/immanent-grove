@@ -28,6 +28,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: cnpg-system
+      authentication:
+        mode: required
   egress:
     - toEndpoints:
         - matchLabels:
@@ -61,6 +63,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: applications
+      authentication:
+        mode: required
 ---
 # Allow the Kubernetes API server to reach CNPG webhooks.
 # On Talos Linux the API server runs on the host network so it appears as
@@ -80,6 +84,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: kube-system
+      authentication:
+        mode: required
 ---
 # Allow Prometheus to scrape CNPG metrics
 apiVersion: cilium.io/v2
@@ -93,3 +99,5 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: monitoring
+      authentication:
+        mode: required

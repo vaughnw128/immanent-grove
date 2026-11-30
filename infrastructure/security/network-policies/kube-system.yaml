@@ -26,6 +26,8 @@ spec:
         - ports:
             - port: "9153"
               protocol: TCP
+      authentication:
+        mode: required
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -44,9 +46,13 @@ spec:
         - matchLabels:
             io.kubernetes.pod.namespace: kube-system
             k8s-app: hubble-ui
+      authentication:
+        mode: required
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: monitoring
+      authentication:
+        mode: required
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -80,3 +86,5 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: monitoring
+      authentication:
+        mode: required

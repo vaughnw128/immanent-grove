@@ -28,6 +28,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: monitoring
+      authentication:
+        mode: required
   egress:
     - toEndpoints:
         - matchLabels:
@@ -91,6 +93,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: operators
+      authentication:
+        mode: required
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -134,3 +138,5 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: kube-system
+      authentication:
+        mode: required

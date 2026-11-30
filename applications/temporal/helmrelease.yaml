@@ -36,6 +36,8 @@ spec:
           datastores:
             default:
               sql:
+                createDatabase: false
+                manageSchema: true
                 pluginName: postgres12
                 databaseName: temporal
                 connectAddr: grove-cluster-rw.applications.svc.cluster.local:5432
@@ -48,6 +50,8 @@ spec:
                 maxConnLifetime: 1h
             visibility:
               sql:
+                createDatabase: false
+                manageSchema: true
                 pluginName: postgres12
                 databaseName: temporal_visibility
                 connectAddr: grove-cluster-rw.applications.svc.cluster.local:5432

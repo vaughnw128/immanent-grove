@@ -18,6 +18,8 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: controllers
+      authentication:
+        mode: required
   egress:
     - toEndpoints:
         - matchLabels:
@@ -74,3 +76,5 @@ spec:
     - fromEndpoints:
         - matchLabels:
             io.kubernetes.pod.namespace: monitoring
+      authentication:
+        mode: required
