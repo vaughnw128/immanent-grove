@@ -79,8 +79,6 @@ spec:
           env:
             - name: PROWLARR__SERVER__PORT
               value: '9696'
-            - name: PROWLARR__AUTH__METHOD
-              value: Forms
             - name: PROWLARR__AUTH__REQUIRED
               value: Enabled
             - name: PROWLARR__LOG__LEVEL

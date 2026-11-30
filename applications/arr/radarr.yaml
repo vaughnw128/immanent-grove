@@ -81,8 +81,6 @@ spec:
           env:
             - name: RADARR__SERVER__PORT
               value: '7878'
-            - name: RADARR__AUTH__METHOD
-              value: Forms
             - name: RADARR__AUTH__REQUIRED
               value: Enabled
             - name: RADARR__LOG__LEVEL

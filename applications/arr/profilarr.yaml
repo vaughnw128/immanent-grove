@@ -83,6 +83,8 @@ spec:
               value: 0.0.0.0
             - name: AUTH
               value: 'on'
+            - name: ORIGIN
+              value: https://profilarr.internal.vw-ops.net
             - name: PROFILARR_API_KEY
               valueFrom:
                 secretKeyRef:

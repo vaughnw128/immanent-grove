@@ -81,8 +81,6 @@ spec:
           env:
             - name: SONARR__SERVER__PORT
               value: '8989'
-            - name: SONARR__AUTH__METHOD
-              value: Forms
             - name: SONARR__AUTH__REQUIRED
               value: Enabled
             - name: SONARR__LOG__LEVEL
