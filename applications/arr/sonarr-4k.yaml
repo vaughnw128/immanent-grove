@@ -1,0 +1,193 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: sonarr-4k-api-key
+spec:
+  refreshPolicy: CreatedOnce
+  target:
+    name: sonarr-4k-api-key
+    creationPolicy: Owner
+    template:
+      data:
+        api-key: '{{ .password }}'
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: arr-api-key
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sonarr-4k-config
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: truenas-iscsi
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sonarr-4k
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: sonarr-4k
+  template:
+    metadata:
+      labels:
+        app: sonarr-4k
+    spec:
+      securityContext:
+        runAsUser: 568
+        runAsGroup: 568
+        runAsNonRoot: true
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sonarr-4k
+          image: ghcr.io/home-operations/sonarr:5.0.0.2997@sha256:05acf764e72fa458b5edf236771d7a08d1f120fce509d4fb8a4e799fae29fda7
+          ports:
+            - name: http
+              containerPort: 8989
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 25m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: tmp
+              mountPath: /tmp
+            - name: media
+              mountPath: /media
+          env:
+            - name: SONARR__SERVER__PORT
+              value: '8989'
+            - name: SONARR__AUTH__METHOD
+              value: Forms
+            - name: SONARR__AUTH__REQUIRED
+              value: Enabled
+            - name: SONARR__LOG__LEVEL
+              value: info
+            - name: SONARR__APP__INSTANCENAME
+              value: Sonarr 4K
+            - name: SONARR__AUTH__APIKEY
+              valueFrom:
+                secretKeyRef:
+                  name: sonarr-4k-api-key
+                  key: api-key
+          startupProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: sonarr-4k-config
+        - name: tmp
+          emptyDir: {}
+        - name: media
+          nfs:
+            server: 10.0.0.3
+            path: /mnt/pool/media
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sonarr-4k
+spec:
+  selector:
+    app: sonarr-4k
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sonarr-4k-https
+spec:
+  parentRefs:
+    - name: default-gateway
+      namespace: default
+  hostnames:
+    - sonarr-4k.internal.vw-ops.net
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: sonarr-4k
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sonarr-4k-redirect
+spec:
+  parentRefs:
+    - name: default-gateway
+      namespace: default
+      sectionName: http
+  hostnames:
+    - sonarr-4k.internal.vw-ops.net
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata:
+  name: sonarr-4k-api-key-push
+spec:
+  deletionPolicy: None
+  refreshInterval: 24h
+  secretStoreRefs:
+    - name: 1password-sdk
+      kind: ClusterSecretStore
+  selector:
+    secret:
+      name: sonarr-4k-api-key
+  data:
+    - match:
+        secretKey: api-key
+        remoteRef:
+          remoteKey: sonarr-4k-api-key
+          property: api-key

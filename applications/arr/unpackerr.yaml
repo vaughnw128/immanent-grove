@@ -1,0 +1,178 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unpackerr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: unpackerr
+  template:
+    metadata:
+      labels:
+        app: unpackerr
+    spec:
+      securityContext:
+        runAsUser: 568
+        runAsGroup: 568
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: unpackerr
+          image: ghcr.io/unpackerr/unpackerr:v1.0.1@sha256:22b4693fbeaae4bd927905d63b59b8f67b4a1446682d965ac876c61a48976658
+          env:
+            - name: TZ
+              value: UTC
+            - name: UN_LOG_FILE
+              value: ''
+            - name: UN_INTERVAL
+              value: 2m
+            - name: UN_START_DELAY
+              value: 1m
+            - name: UN_RETRY_DELAY
+              value: 5m
+            - name: UN_MAX_RETRIES
+              value: '10'
+            - name: UN_PARALLEL
+              value: '1'
+            - name: UN_FILE_MODE
+              value: '0664'
+            - name: UN_DIR_MODE
+              value: '0775'
+            - name: UN_WEBSERVER_METRICS
+              value: 'true'
+            - name: UN_WEBSERVER_LISTEN_ADDR
+              value: 0.0.0.0:5656
+            - name: UN_RADARR_0_NAME
+              value: radarr
+            - name: UN_RADARR_0_URL
+              value: http://radarr
+            - name: UN_RADARR_0_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: radarr-api-key
+                  key: api-key
+            - name: UN_RADARR_0_PATHS_0
+              value: /media/downloads
+            - name: UN_RADARR_0_PROTOCOLS
+              value: torrent
+            - name: UN_RADARR_0_DELETE_ORIG
+              value: 'false'
+            - name: UN_RADARR_0_DELETE_DELAY
+              value: 5m
+            - name: UN_RADARR_1_NAME
+              value: radarr-4k
+            - name: UN_RADARR_1_URL
+              value: http://radarr-4k
+            - name: UN_RADARR_1_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: radarr-4k-api-key
+                  key: api-key
+            - name: UN_RADARR_1_PATHS_0
+              value: /media/downloads
+            - name: UN_RADARR_1_PROTOCOLS
+              value: torrent
+            - name: UN_RADARR_1_DELETE_ORIG
+              value: 'false'
+            - name: UN_RADARR_1_DELETE_DELAY
+              value: 5m
+            - name: UN_SONARR_0_NAME
+              value: sonarr
+            - name: UN_SONARR_0_URL
+              value: http://sonarr
+            - name: UN_SONARR_0_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sonarr-api-key
+                  key: api-key
+            - name: UN_SONARR_0_PATHS_0
+              value: /media/downloads
+            - name: UN_SONARR_0_PROTOCOLS
+              value: torrent
+            - name: UN_SONARR_0_DELETE_ORIG
+              value: 'false'
+            - name: UN_SONARR_0_DELETE_DELAY
+              value: 5m
+            - name: UN_SONARR_1_NAME
+              value: sonarr-4k
+            - name: UN_SONARR_1_URL
+              value: http://sonarr-4k
+            - name: UN_SONARR_1_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sonarr-4k-api-key
+                  key: api-key
+            - name: UN_SONARR_1_PATHS_0
+              value: /media/downloads
+            - name: UN_SONARR_1_PROTOCOLS
+              value: torrent
+            - name: UN_SONARR_1_DELETE_ORIG
+              value: 'false'
+            - name: UN_SONARR_1_DELETE_DELAY
+              value: 5m
+          ports:
+            - name: metrics
+              containerPort: 5656
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              memory: 1Gi
+          livenessProbe:
+            tcpSocket:
+              port: metrics
+            periodSeconds: 30
+          readinessProbe:
+            tcpSocket:
+              port: metrics
+            periodSeconds: 10
+          volumeMounts:
+            - name: media
+              mountPath: /media
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: media
+          nfs:
+            server: 10.0.0.3
+            path: /mnt/pool/media
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: unpackerr
+  labels:
+    app: unpackerr
+spec:
+  selector:
+    app: unpackerr
+  ports:
+    - name: metrics
+      port: 5656
+      targetPort: metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: unpackerr
+spec:
+  selector:
+    matchLabels:
+      app: unpackerr
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 60s

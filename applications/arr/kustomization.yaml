@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: applications
+resources:
+  - autobrr.yaml
+  - bazarr.yaml
+  - flaresolverr.yaml
+  - generator.yaml
+  - profilarr.yaml
+  - prowlarr.yaml
+  - radarr-4k.yaml
+  - radarr.yaml
+  - seerr.yaml
+  - sonarr-4k.yaml
+  - sonarr.yaml
+  - unpackerr.yaml

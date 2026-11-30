@@ -35,7 +35,7 @@ spec:
             - name: QUI__SESSION_COOKIE_SECURE
               value: "true"
             - name: QUI__ALLOWED_HOSTS
-              value: qui.internal.vw-ops.net
+              value: qui.internal.vw-ops.net,qui.applications.svc.cluster.local,qui.applications.svc,qui
             - name: QUI__CHECK_FOR_UPDATES
               value: "false"
             - name: QUI__DISABLE_SELF_UPDATE

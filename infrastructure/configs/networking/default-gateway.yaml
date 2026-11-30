@@ -18,10 +18,19 @@ spec:
         discsync.internal.vw-ops.net,
         hubble.internal.vw-ops.net,
         clickstack.internal.vw-ops.net,
-        jellytwo.internal.vw-ops.net,
+        jelly.internal.vw-ops.net,
         qui.internal.vw-ops.net,
         dashbrr.internal.vw-ops.net,
-        temporal.internal.vw-ops.net
+        temporal.internal.vw-ops.net,
+        prowlarr.internal.vw-ops.net,
+        radarr.internal.vw-ops.net,
+        radarr-4k.internal.vw-ops.net,
+        sonarr.internal.vw-ops.net,
+        sonarr-4k.internal.vw-ops.net,
+        bazarr.internal.vw-ops.net,
+        autobrr.internal.vw-ops.net,
+        seerr.internal.vw-ops.net,
+        profilarr.internal.vw-ops.net
   listeners:
   - name: http
     protocol: HTTP
