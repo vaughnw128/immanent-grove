@@ -63,6 +63,8 @@ spec:
               mountPath: /config
             - name: cache
               mountPath: /cache
+            - name: transcodes
+              mountPath: /cache/transcodes
             - name: media
               mountPath: /media
               readOnly: true
@@ -77,6 +79,9 @@ spec:
         - name: cache
           persistentVolumeClaim:
             claimName: jellytwo-cache
+        - name: transcodes
+          emptyDir:
+            sizeLimit: 40Gi
         - name: media
           nfs:
             server: 10.0.0.3

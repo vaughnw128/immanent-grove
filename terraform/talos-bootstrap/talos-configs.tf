@@ -38,6 +38,45 @@ locals {
     }),
   ]
 
+  # Extra patches per schematic, for the hardware that schematic carries drivers for
+  schematic_machine_config = {
+    base = []
+    intel-igpu = [
+      yamlencode({
+        machine = {
+          kernel = {
+            modules = [
+              { name = "i915" },
+            ]
+          }
+          nodeLabels = {
+            "intel.feature.node.kubernetes.io/gpu" = "true"
+          }
+        }
+      }),
+    ]
+    nvidia = [
+      yamlencode({
+        machine = {
+          kernel = {
+            modules = [
+              { name = "nvidia" },
+              { name = "nvidia_uvm" },
+              { name = "nvidia_drm" },
+              { name = "nvidia_modeset" },
+            ]
+          }
+          sysctls = {
+            "net.core.bpf_jit_harden" = "1"
+          }
+          nodeLabels = {
+            "nvidia.com/gpu.present" = "true"
+          }
+        }
+      }),
+    ]
+  }
+
   controlplane_machine_config = [
     yamlencode({
       cluster = {

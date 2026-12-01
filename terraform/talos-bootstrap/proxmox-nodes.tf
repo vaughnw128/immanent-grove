@@ -13,6 +13,8 @@ locals {
       cpu          = 4
       memory       = 16
       disk         = 100
+      schematic    = "base"
+      pci_mapping  = null
     },
     {
       name         = "controlplane-2"
@@ -22,6 +24,8 @@ locals {
       cpu          = 4
       memory       = 16
       disk         = 100
+      schematic    = "base"
+      pci_mapping  = null
     },
     {
       name         = "controlplane-3"
@@ -31,6 +35,8 @@ locals {
       cpu          = 4
       memory       = 16
       disk         = 100
+      schematic    = "base"
+      pci_mapping  = null
     },
     {
       name         = "worker-1"
@@ -40,6 +46,19 @@ locals {
       cpu          = 12
       memory       = 32
       disk         = 100
+      schematic    = "intel-igpu"
+      pci_mapping  = "atuan-igpu"
     }
   ]
+
+  # Bare metal Talos nodes, outside Proxmox. Boot them from the matching schematic's metal ISO
+  # (https://factory.talos.dev/image/<schematic id>/<talos version>/metal-amd64.iso) and give them a
+  # DHCP reservation, then add an entry here, for example:
+  # {
+  #   name         = "gpu-1"
+  #   ip           = "10.0.0.54"
+  #   install_disk = "/dev/nvme0n1"
+  #   schematic    = "nvidia"
+  # }
+  metal_nodes = []
 }
