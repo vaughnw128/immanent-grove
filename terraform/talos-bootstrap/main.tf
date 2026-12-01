@@ -112,7 +112,7 @@ data "talos_client_configuration" "talosconfig" {
 }
 
 data "talos_machine_configuration" "machineconfig" {
-  for_each           = local.all_talos_nodes
+  for_each           = local.talos_nodes
   cluster_name       = local.name
   cluster_endpoint   = "https://${local.cluster_endpoint_ip}:6443"
   machine_type       = each.value.controlplane == true ? "controlplane" : "worker"
@@ -126,12 +126,9 @@ data "talos_machine_configuration" "machineconfig" {
     [
       yamlencode({
         machine = {
-          install = merge(
-            {
-              image = local.talos_installers[each.value.schematic]
-            },
-            each.value.install_disk != null ? { disk = each.value.install_disk } : {},
-          )
+          install = {
+            image = local.talos_installers[each.value.schematic]
+          }
         }
       })
     ],
@@ -141,16 +138,11 @@ data "talos_machine_configuration" "machineconfig" {
 locals {
   talos_nodes = { for node in local.nodes : node.name => node }
 
-  metal_talos_nodes = {
-    for node in local.metal_nodes : node.name => merge(node, {
-      controlplane = false
-    })
+  chained_talos_nodes = ["controlplane-1", "controlplane-2", "controlplane-3", "worker-1"]
+  additional_workers = {
+    for name, node in local.talos_nodes : name => node
+    if !contains(local.chained_talos_nodes, name) && !node.controlplane
   }
-
-  all_talos_nodes = merge(
-    { for name, node in local.talos_nodes : name => merge(node, { install_disk = null }) },
-    local.metal_talos_nodes,
-  )
 }
 
 # Kubeconfig for draining nodes during OS upgrades
@@ -226,9 +218,9 @@ resource "talos_machine" "worker_1" {
   }
 }
 
-# Bare metal workers, upgraded after the Proxmox nodes
-resource "talos_machine" "metal" {
-  for_each                        = local.metal_talos_nodes
+# Workers beyond the chained nodes, upgraded after them
+resource "talos_machine" "additional_workers" {
+  for_each                        = local.additional_workers
   depends_on                      = [talos_machine.worker_1]
   node                            = each.value.ip
   client_configuration            = talos_machine_secrets.machine_secrets.client_configuration
@@ -251,7 +243,7 @@ resource "talos_cluster" "cluster" {
     talos_machine.controlplane_2,
     talos_machine.controlplane_3,
     talos_machine.worker_1,
-    talos_machine.metal,
+    talos_machine.additional_workers,
   ]
   node                 = local.cluster_controlplane_ips[0]
   control_plane_nodes  = local.cluster_controlplane_ips
@@ -282,7 +274,7 @@ output "talosconfig" {
 
 output "machine_config_inputs" {
   value = {
-    for name, node in local.all_talos_nodes :
+    for name, node in local.talos_nodes :
     name => {
       node   = node.ip
       config = data.talos_machine_configuration.machineconfig[name].machine_configuration

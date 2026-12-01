@@ -29,11 +29,11 @@ locals {
       id       = "689c1a0a7013f277aa9a5efc57288b66f11f41a1ba913f9d43d48cb0631fec43"
       platform = "nocloud"
     }
-    # intel-ucode, iscsi-tools, nfsd, nvidia-open-gpu-kernel-modules-production,
-    # nvidia-container-toolkit-production (bare metal NVIDIA node)
+    # base + nvidia-open-gpu-kernel-modules-production, nvidia-container-toolkit-production
+    # (Proxmox VM with an NVIDIA card passed through)
     nvidia = {
-      id       = "6bbed079f3555cfb252788f95fcc12fe791be4843344b59a9ed011577c7578e0"
-      platform = "metal"
+      id       = "37376de5d8a7e671254e4ee14101f1e566ff8c567d4120797ebe6e54f218aa2c"
+      platform = "nocloud"
     }
   }
 

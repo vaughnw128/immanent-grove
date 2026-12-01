@@ -51,14 +51,17 @@ locals {
     }
   ]
 
-  # Bare metal Talos nodes, outside Proxmox. Boot them from the matching schematic's metal ISO
-  # (https://factory.talos.dev/image/<schematic id>/<talos version>/metal-amd64.iso) and give them a
-  # DHCP reservation, then add an entry here, for example:
+  # The four nodes above are upgraded one at a time in a fixed chain (see main.tf). Any other node
+  # added to the list is a worker upgraded after them, for example a GPU worker on a new Proxmox host:
   # {
-  #   name         = "gpu-1"
+  #   name         = "worker-gpu-1"
+  #   pve_node     = "<proxmox host>"
+  #   controlplane = false
   #   ip           = "10.0.0.54"
-  #   install_disk = "/dev/nvme0n1"
+  #   cpu          = 8
+  #   memory       = 32
+  #   disk         = 200
   #   schematic    = "nvidia"
+  #   pci_mapping  = "<host>-gpu"
   # }
-  metal_nodes = []
 }
