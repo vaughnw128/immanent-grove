@@ -44,7 +44,7 @@ locals {
       controlplane = false
       ip           = "10.0.0.53"
       cpu          = 12
-      memory       = 32
+      memory       = 26 # PCI passthrough pins all guest RAM; atuan has 31 GiB
       disk         = 100
       schematic    = "intel-igpu"
       pci_mapping  = "atuan-igpu"
