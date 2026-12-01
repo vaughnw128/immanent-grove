@@ -26,6 +26,8 @@ spec:
     deployment:
       replicaCount: 3
 
+    priorityClassName: storage-critical
+
     environment:
       - name: GARAGE_ADMIN_TOKEN
         valueFrom:
