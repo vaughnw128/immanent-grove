@@ -1,0 +1,37 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: seerr-public-https
+spec:
+  parentRefs:
+    - name: public-gateway
+      namespace: default
+      sectionName: https-jelly-request
+  hostnames:
+    - request.jelly.vaughn.sh
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: seerr
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: seerr-public-redirect
+spec:
+  parentRefs:
+    - name: public-gateway
+      namespace: default
+      sectionName: http
+  hostnames:
+    - request.jelly.vaughn.sh
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

@@ -11,6 +11,7 @@ resources:
   - radarr-4k.yaml
   - radarr.yaml
   - seerr.yaml
+  - seerr-public-routes.yaml
   - sonarr-4k.yaml
   - sonarr.yaml
   - unpackerr.yaml
