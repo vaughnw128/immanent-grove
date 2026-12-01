@@ -2,6 +2,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: applications
 resources:
+  - priorityclass.yaml
   - admin-token.yaml
   - admin-service.yaml
   - credentials.yaml

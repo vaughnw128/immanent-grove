@@ -38,6 +38,18 @@ resource "proxmox_virtual_environment_vm" "talos_vm" {
     dedicated = each.value.memory * 1024
   }
 
+  machine = each.value.pci_mapping != null ? "q35" : null
+
+  dynamic "hostpci" {
+    for_each = each.value.pci_mapping != null ? [each.value.pci_mapping] : []
+    content {
+      device  = "hostpci0"
+      mapping = hostpci.value
+      pcie    = true
+      rombar  = true
+    }
+  }
+
   agent {
     enabled = true
   }
@@ -100,26 +112,37 @@ data "talos_client_configuration" "talosconfig" {
 }
 
 data "talos_machine_configuration" "machineconfig" {
-  for_each           = { for node in local.nodes : node.name => node }
+  for_each           = local.talos_nodes
   cluster_name       = local.name
   cluster_endpoint   = "https://${local.cluster_endpoint_ip}:6443"
   machine_type       = each.value.controlplane == true ? "controlplane" : "worker"
   machine_secrets    = talos_machine_secrets.machine_secrets.machine_secrets
   talos_version      = local.talos_config_version
   kubernetes_version = local.kubernetes_version
-  config_patches = concat(local.shared_machine_config, each.value.controlplane == true ? local.controlplane_machine_config : [], [
-    yamlencode({
-      machine = {
-        install = {
-          image = local.talos_installer
+  config_patches = concat(
+    local.shared_machine_config,
+    each.value.controlplane == true ? local.controlplane_machine_config : [],
+    local.schematic_machine_config[each.value.schematic],
+    [
+      yamlencode({
+        machine = {
+          install = {
+            image = local.talos_installers[each.value.schematic]
+          }
         }
-      }
-    })
-  ])
+      })
+    ],
+  )
 }
 
 locals {
   talos_nodes = { for node in local.nodes : node.name => node }
+
+  chained_talos_nodes = ["controlplane-1", "controlplane-2", "controlplane-3", "worker-1"]
+  additional_workers = {
+    for name, node in local.talos_nodes : name => node
+    if !contains(local.chained_talos_nodes, name) && !node.controlplane
+  }
 }
 
 # Kubeconfig for draining nodes during OS upgrades
@@ -137,7 +160,7 @@ resource "talos_machine" "controlplane_1" {
   client_configuration            = talos_machine_secrets.machine_secrets.client_configuration
   machine_configuration           = data.talos_machine_configuration.machineconfig["controlplane-1"].machine_configuration
   kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.drain.kubeconfig_raw
-  image                           = local.talos_installer
+  image                           = local.talos_installers[local.talos_nodes["controlplane-1"].schematic]
   drain_on_upgrade                = true
   ignore_kubernetes_upgrade_drift = true
 
@@ -153,7 +176,7 @@ resource "talos_machine" "controlplane_2" {
   client_configuration            = talos_machine_secrets.machine_secrets.client_configuration
   machine_configuration           = data.talos_machine_configuration.machineconfig["controlplane-2"].machine_configuration
   kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.drain.kubeconfig_raw
-  image                           = local.talos_installer
+  image                           = local.talos_installers[local.talos_nodes["controlplane-2"].schematic]
   drain_on_upgrade                = true
   ignore_kubernetes_upgrade_drift = true
 
@@ -169,7 +192,7 @@ resource "talos_machine" "controlplane_3" {
   client_configuration            = talos_machine_secrets.machine_secrets.client_configuration
   machine_configuration           = data.talos_machine_configuration.machineconfig["controlplane-3"].machine_configuration
   kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.drain.kubeconfig_raw
-  image                           = local.talos_installer
+  image                           = local.talos_installers[local.talos_nodes["controlplane-3"].schematic]
   drain_on_upgrade                = true
   ignore_kubernetes_upgrade_drift = true
 
@@ -185,7 +208,25 @@ resource "talos_machine" "worker_1" {
   client_configuration            = talos_machine_secrets.machine_secrets.client_configuration
   machine_configuration           = data.talos_machine_configuration.machineconfig["worker-1"].machine_configuration
   kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.drain.kubeconfig_raw
-  image                           = local.talos_installer
+  image                           = local.talos_installers[local.talos_nodes["worker-1"].schematic]
+  drain_on_upgrade                = true
+  ignore_kubernetes_upgrade_drift = true
+
+  timeouts = {
+    create = "30m"
+    update = "30m"
+  }
+}
+
+# Workers beyond the chained nodes, upgraded after them
+resource "talos_machine" "additional_workers" {
+  for_each                        = local.additional_workers
+  depends_on                      = [talos_machine.worker_1]
+  node                            = each.value.ip
+  client_configuration            = talos_machine_secrets.machine_secrets.client_configuration
+  machine_configuration           = data.talos_machine_configuration.machineconfig[each.key].machine_configuration
+  kubeconfig_wo                   = ephemeral.talos_cluster_kubeconfig.drain.kubeconfig_raw
+  image                           = local.talos_installers[each.value.schematic]
   drain_on_upgrade                = true
   ignore_kubernetes_upgrade_drift = true
 
@@ -202,6 +243,7 @@ resource "talos_cluster" "cluster" {
     talos_machine.controlplane_2,
     talos_machine.controlplane_3,
     talos_machine.worker_1,
+    talos_machine.additional_workers,
   ]
   node                 = local.cluster_controlplane_ips[0]
   control_plane_nodes  = local.cluster_controlplane_ips
