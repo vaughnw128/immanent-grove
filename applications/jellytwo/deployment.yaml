@@ -40,6 +40,7 @@ spec:
             limits:
               cpu: "6"
               memory: 6Gi
+              gpu.intel.com/i915: "1"
           startupProbe:
             httpGet:
               path: /health
