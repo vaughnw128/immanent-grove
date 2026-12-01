@@ -1,0 +1,16 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: grove-jobs
+  namespace: applications
+spec:
+  interval: 5m
+  releaseName: grove-jobs
+  chart:
+    spec:
+      chart: grove-jobs
+      version: "0.1.0"
+      sourceRef:
+        kind: HelmRepository
+        name: grove-jobs
+      interval: 5m
