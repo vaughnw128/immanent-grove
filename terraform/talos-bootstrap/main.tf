@@ -13,7 +13,7 @@ resource "proxmox_virtual_environment_download_file" "talos_nocloud_image" {
   datastore_id = "local"
   node_name    = each.key
 
-  file_name               = "talos-nocloud-amd64.img"
+  file_name               = "talos-${local.talos_os_version}-nocloud-amd64.img"
   url                     = local.talos_boot_image
   decompression_algorithm = "zst"
   overwrite               = false

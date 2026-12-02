@@ -1,8 +1,7 @@
 # Proxmox VMs for the Talos nodes. Talos and Kubernetes versions live in talos-versions.tf.
 
 locals {
-  # Disk image a new VM boots from. Only used when a VM is created, and does not need to be updated.
-  talos_boot_image = "https://factory.talos.dev/image/${local.talos_schematic}/v1.12.7/nocloud-amd64.raw.zst"
+  talos_boot_image = "https://factory.talos.dev/image/${local.talos_schematic}/${local.talos_os_version}/nocloud-amd64.raw.zst"
 
   nodes = [
     {
@@ -50,15 +49,15 @@ locals {
       pci_mapping  = "atuan-igpu"
     },
     {
-    name         = "worker-2"
-    pve_node     = "wathort"
-    controlplane = false
-    ip           = "10.0.0.54"
-    cpu          = 8
-    memory       = 12
-    disk         = 100
-    schematic    = "nvidia"
-    pci_mapping  = "wathort-gpu"
+      name         = "worker-2"
+      pve_node     = "wathort"
+      controlplane = false
+      ip           = "10.0.0.54"
+      cpu          = 8
+      memory       = 12
+      disk         = 100
+      schematic    = "nvidia"
+      pci_mapping  = "wathort-gpu"
     }
   ]
 
