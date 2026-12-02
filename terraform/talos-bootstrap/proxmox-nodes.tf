@@ -55,7 +55,7 @@ locals {
     controlplane = false
     ip           = "10.0.0.54"
     cpu          = 8
-    memory       = 14
+    memory       = 12
     disk         = 100
     schematic    = "nvidia"
     pci_mapping  = "wathort-gpu"
