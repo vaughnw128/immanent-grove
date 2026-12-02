@@ -44,24 +44,22 @@ locals {
       controlplane = false
       ip           = "10.0.0.53"
       cpu          = 12
-      memory       = 26 # PCI passthrough pins all guest RAM; atuan has 31 GiB
+      memory       = 26
       disk         = 100
       schematic    = "intel-igpu"
       pci_mapping  = "atuan-igpu"
+    },
+    {
+    name         = "worker-2"
+    pve_node     = "wathort"
+    controlplane = false
+    ip           = "10.0.0.54"
+    cpu          = 8
+    memory       = 14
+    disk         = 100
+    schematic    = "nvidia"
+    pci_mapping  = "wathort-gpu"
     }
   ]
 
-  # The four nodes above are upgraded one at a time in a fixed chain (see main.tf). Any other node
-  # added to the list is a worker upgraded after them, for example a GPU worker on a new Proxmox host:
-  # {
-  #   name         = "worker-gpu-1"
-  #   pve_node     = "<proxmox host>"
-  #   controlplane = false
-  #   ip           = "10.0.0.54"
-  #   cpu          = 8
-  #   memory       = 32
-  #   disk         = 200
-  #   schematic    = "nvidia"
-  #   pci_mapping  = "<host>-gpu"
-  # }
 }
