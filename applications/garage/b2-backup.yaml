@@ -1,0 +1,137 @@
+# Nightly copy of every Garage bucket to Backblaze B2 under garage/<bucket>/.
+# garage-backup-s3 is a read-only Garage key (import it and grant --read per bucket, see README).
+# The B2 application key lives in 1Password item "b2-garage", restricted to the garage/ prefix
+# and without deleteFiles, so removed objects are only hidden and expire through the bucket lifecycle rule.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: garage-backup-s3
+spec:
+  refreshPolicy: OnChange
+  target:
+    name: garage-backup-s3
+    creationPolicy: Owner
+    template:
+      data:
+        access-key-id: "GK{{ .password | sha256sum | trunc 32 }}"
+        secret-access-key: "{{ .password | sha256sum }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: ClusterGenerator
+          name: cluster-generator
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: b2-garage
+spec:
+  refreshPolicy: OnChange
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: 1password-sdk
+  data:
+    - secretKey: key-id
+      remoteRef:
+        key: b2-garage
+        property: key-id
+    - secretKey: application-key
+      remoteRef:
+        key: b2-garage
+        property: application-key
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: garage-b2-backup
+spec:
+  schedule: "30 9 * * *"
+  timeZone: Etc/UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 21600
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: garage-b2-backup
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsUser: 568
+            runAsGroup: 568
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: rclone
+              image: rclone/rclone:1.76.0@sha256:7cbeec24a44f206067597c0368be4de90ae19a64d5113c7d1938bd737a81e466
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  for bucket in $(rclone lsf --dirs-only garage: | tr -d /); do
+                    echo "syncing $bucket"
+                    rclone sync "garage:$bucket" "b2:$B2_BUCKET/garage/$bucket" --fast-list --transfers 8 --checksum --stats-one-line --stats 5m
+                  done
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: B2_BUCKET
+                  value: immanent-grove-backup
+                - name: RCLONE_CONFIG
+                  value: /tmp/rclone.conf
+                - name: RCLONE_CONFIG_GARAGE_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_GARAGE_PROVIDER
+                  value: Other
+                - name: RCLONE_CONFIG_GARAGE_ENDPOINT
+                  value: http://garage.applications.svc.cluster.local:3900
+                - name: RCLONE_CONFIG_GARAGE_REGION
+                  value: garage
+                - name: RCLONE_CONFIG_GARAGE_FORCE_PATH_STYLE
+                  value: "true"
+                - name: RCLONE_CONFIG_GARAGE_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: garage-backup-s3
+                      key: access-key-id
+                - name: RCLONE_CONFIG_GARAGE_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: garage-backup-s3
+                      key: secret-access-key
+                - name: RCLONE_CONFIG_B2_TYPE
+                  value: b2
+                - name: RCLONE_CONFIG_B2_ACCOUNT
+                  valueFrom:
+                    secretKeyRef:
+                      name: b2-garage
+                      key: key-id
+                - name: RCLONE_CONFIG_B2_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: b2-garage
+                      key: application-key
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 1Gi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: tmp
+              emptyDir: {}

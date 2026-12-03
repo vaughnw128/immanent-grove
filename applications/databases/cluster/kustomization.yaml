@@ -6,3 +6,4 @@ resources:
   - pooler.yaml
   - service-lb.yaml
   - podmonitor.yaml
+  - backup.yaml

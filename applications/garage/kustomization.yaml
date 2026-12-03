@@ -13,6 +13,7 @@ resources:
   - gateway.yaml
   - routes.yaml
   - public-ingress.yaml
+  - b2-backup.yaml
 configMapGenerator:
   - name: garage-cdn-proxy-config
     files:

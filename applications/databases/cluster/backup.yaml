@@ -1,0 +1,62 @@
+# Base backups and WAL archiving to Backblaze B2 through the Barman Cloud plugin.
+# The B2 application key lives in 1Password item "b2-cnpg", restricted to the cnpg/ prefix.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: b2-cnpg
+spec:
+  refreshPolicy: OnChange
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: 1password-sdk
+  data:
+    - secretKey: ACCESS_KEY_ID
+      remoteRef:
+        key: b2-cnpg
+        property: key-id
+    - secretKey: ACCESS_SECRET_KEY
+      remoteRef:
+        key: b2-cnpg
+        property: application-key
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: grove-cluster-b2
+spec:
+  retentionPolicy: 30d
+  configuration:
+    destinationPath: s3://immanent-grove-backup/cnpg/
+    endpointURL: https://s3.us-west-004.backblazeb2.com
+    s3Credentials:
+      accessKeyId:
+        name: b2-cnpg
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: b2-cnpg
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+      maxParallel: 2
+    data:
+      compression: gzip
+      jobs: 2
+  instanceSidecarConfiguration:
+    env:
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: grove-cluster-daily
+spec:
+  schedule: "0 0 9 * * *"
+  backupOwnerReference: self
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+  cluster:
+    name: grove-cluster

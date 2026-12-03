@@ -4,3 +4,4 @@ namespace: cnpg-system
 resources:
   - repository.yaml
   - helmrelease.yaml
+  - plugin-barman-cloud.yaml
