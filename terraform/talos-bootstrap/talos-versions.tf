@@ -7,7 +7,7 @@ locals {
 
   # kubernetes_version Changing it runs Talos's upgrade-k8s through talos_cluster. Each Talos minor
   # supports Kubernetes up to: 1.12 -> 1.35, 1.13 -> 1.36, 1.14 -> 1.37. Cilium must also support the k8s version.
-  kubernetes_version = "v1.36.5"
+  kubernetes_version = "v1.37.3"
 
   # talos_config_version: Config-generation the cluster was created with. Leave it alone on
   # upgrades, bumping it regenerates the machine configuration.
