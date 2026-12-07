@@ -33,7 +33,7 @@ spec:
     spec:
       reconcileStrategy: Revision
       chart: prometheus-mongodb-exporter
-      version: "3.23.2"
+      version: "4.1.0"
       sourceRef:
         kind: HelmRepository
         name: prometheus-community
