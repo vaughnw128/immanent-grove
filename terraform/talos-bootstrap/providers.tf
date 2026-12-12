@@ -18,11 +18,11 @@ terraform {
   required_providers {
     onepassword = {
       source  = "1Password/onepassword"
-      version = "3.3.1"
+      version = "3.5.0"
     }
     proxmox = {
       source  = "bpg/proxmox"
-      version = "0.103.0"
+      version = "0.125.1"
     }
     talos = {
       source  = "siderolabs/talos"
