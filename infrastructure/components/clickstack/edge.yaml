@@ -12,7 +12,7 @@ spec:
     spec:
       reconcileStrategy: Revision
       chart: opentelemetry-collector
-      version: "0.182.0"
+      version: "0.184.3"
       sourceRef:
         kind: HelmRepository
         name: open-telemetry

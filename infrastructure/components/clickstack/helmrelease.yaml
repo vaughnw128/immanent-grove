@@ -20,7 +20,7 @@ spec:
     spec:
       reconcileStrategy: Revision
       chart: clickstack
-      version: "3.8.0"
+      version: "3.9.0"
       sourceRef:
         kind: HelmRepository
         name: clickstack
@@ -114,7 +114,7 @@ spec:
           containerTemplate:
             image:
               repository: clickhouse/clickhouse-keeper
-              tag: "26.8.37.168-alpine"
+              tag: "26.11.17.11-alpine@sha256:0b27f6c1bd71e352db23b94cfa2d780d47d173367d71790cab3d06ba0c7d531a"
           replicas: 1
           podTemplate:
             nodeSelector:
@@ -131,7 +131,7 @@ spec:
           containerTemplate:
             image:
               repository: clickhouse/clickhouse-server
-              tag: "26.8.37.168-alpine"
+              tag: "26.11.17.11-alpine@sha256:9e19f5a6f96655cddce73fc195fd72f313b92838b02841cb6204b1c8401a4abf"
             resources:
               requests:
                 cpu: "1"
