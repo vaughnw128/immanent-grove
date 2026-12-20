@@ -130,6 +130,12 @@ spec:
               field: resource["service.name"]
               value: kube-apiserver-audit
       processors:
+        filter/audit-reads:
+          error_mode: ignore
+          logs:
+            log_record:
+              - resource.attributes["service.name"] == "kube-apiserver-audit" and attributes["stage"] == "RequestReceived"
+              - resource.attributes["service.name"] == "kube-apiserver-audit" and IsMatch(attributes["verb"], "^(get|list|watch)$")
         resource/node:
           attributes:
             - key: k8s.node.name
@@ -152,6 +158,7 @@ spec:
               - filelog/audit
             processors:
               - memory_limiter
+              - filter/audit-reads
               - resource/node
               - batch
             exporters:

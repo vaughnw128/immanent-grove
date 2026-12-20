@@ -18,13 +18,20 @@ This makes for an easily IaC controlled environment, and the bootstrap process i
 
 ## Hardware
 
-My k8s hardware is quite simple and 'cheap':
- - 1x UN100L Amd64 16gb memory
- - 2x UN150p Amd64 16gb memory
- - 1x UN1290 Amd64 32gb memory
+My k8s hardware is quite simple and 'cheap'. Every machine is a Proxmox host, and each Talos node runs as a VM on one of them:
 
-I love these stupid Mini PCs, and they keep my power bill quite low. This is supplemented by a TrueNAS Scale 
-system that runs some nice persistence services like Minio and is the backend for Democratic CSI.
+| Host | Hardware                         | Talos node |
+|---|----------------------------------|---|
+| havnor | UN100L, Intel N100, 16 GB        | controlplane-1 |
+| selidor | UN150P, Intel N150, 16 GB        | controlplane-2 |
+| gont | UN150P, Intel N150, 16 GB        | controlplane-3 |
+| atuan | UN1290, Intel i9-12900HK, 32 GB  | worker-1, with the Intel iGPU passed through (QSV) |
+| wathort | AMD Ryzen 3700x, NVIDIA RTX 3070 | worker-2, with the RTX 3070 passed through (NVENC) |
+
+I love these stupid Mini PCs, and they keep my power bill quite low. The GPU box handles Jellyfin transcoding.
+
+Storage lives on **roke**, a TrueNAS Scale box (AMD Ryzen 5 5500GT, 64 GB, 3x 4 TB IronWolf drives w/ 1Tb NVMe cache).
+It holds the media library and is the NFS and iSCSI backend for Democratic CSI as a K8s storageclass.
 
 ## Terraform Deployment
 
@@ -34,8 +41,11 @@ customized to your own cluster.
 
 ### Backend
 
-All of my TF code w/ Digger in Github Actions is backed by Minio for S3-like storage of the Terraform state. This makes things far easier, and even works well when running locally.
+All of my TF code w/ Digger in Github Actions keeps its state in the in-cluster Garage S3 (`tfstate` bucket). This makes things far easier, and even works well when running locally.
 Keep the state off of my PC!!
+
+Garage needs two of its three replicas up to write, so it runs with the `storage-critical` PriorityClass and is never the pod left Pending when a node drains.
+If an apply fails to save state, check the Garage pods first.
 
 ### Variables
 
@@ -61,12 +71,29 @@ Before upgrades, it may be smart to take an etcd snapshot:
 talosctl -n 10.0.0.50 etcd snapshot etcd-backup.db
 ```
 
-Upgrades run through Terraform (Digger) by editing `terraform/talos-bootstrap/talos-versions.tf`. Nodes upgrade one at a time (controlplane-1, 2, 3, then worker-1), each drained before reboot.
+Upgrades run through Terraform (Digger) by editing `terraform/talos-bootstrap/talos-versions.tf`. Nodes upgrade one at a time, each drained before reboot:
+controlplane-1, 2, 3, then worker-1, then any additional workers (worker-2, ...).
 
-1. Bump `talos_os_version` one minor at a time (e.g. `v1.12.7` -> `v1.13.12`). Leave `talos_config_version` alone.
-   1. To change extensions, build a new schematic at [factory.talos.dev](https://factory.talos.dev) (amd64, nocloud, iscsi-tools, qemu-guest-agent, nfsd) and update `talos_schematic`.
-2. Open a PR. The plan should only update the four `talos_machine` resources.
-3. Run `digger apply`, and after application, check etcd has no nodes still joining:
+Each node runs one of the Image Factory schematics in `talos_schematics`, chosen by its `schematic` field in `proxmox-nodes.tf`:
+
+| Schematic | Extensions | Used by |
+|---|---|---|
+| `base` | iscsi-tools, nfsd, qemu-guest-agent | control planes |
+| `intel-igpu` | base + i915, intel-ucode | worker-1 |
+| `nvidia` | base + NVIDIA open kernel modules, NVIDIA container toolkit | worker-2 |
+
+`schematic_machine_config` in `talos-configs.tf` adds each schematic's kernel modules and node labels, which the GPU device plugins select on.
+New VMs boot from an image that follows `talos_os_version`, so a new node always comes up on a Talos that supports `kubernetes_version`.
+
+1. Bump `talos_os_version` one minor at a time (e.g. `v1.13.12` -> `v1.14.6`). Leave `talos_config_version` alone.
+2. Open a PR. The plan should only update the `talos_machine` resources (one per node).
+3. Run `digger apply`, and after application, check every node reports the new version and etcd has no nodes still joining:
+
+```bash
+talosctl -n 10.0.0.50,10.0.0.51,10.0.0.52,10.0.0.53,10.0.0.54 version --short
+```
+
+If a node shows the new image installed but is still running the old version, reboot it with `talosctl -n <ip> reboot`.
 
 ```bash
 talosctl -n 10.0.0.50 etcd status

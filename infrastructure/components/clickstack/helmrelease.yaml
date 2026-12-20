@@ -49,7 +49,7 @@ spec:
       config:
         FRONTEND_URL: https://clickstack.internal.vw-ops.net
         USAGE_STATS_ENABLED: "false"
-        HYPERDX_OTEL_EXPORTER_TABLES_TTL: 720h
+        HYPERDX_OTEL_EXPORTER_TABLES_TTL: 72h
       deployment:
         nodeSelector:
           kubernetes.io/hostname: talos-worker-1
@@ -151,7 +151,7 @@ spec:
               - ReadWriteOnce
             resources:
               requests:
-                storage: 100Gi
+                storage: 120Gi
           settings:
             extraUsersConfig:
               users:

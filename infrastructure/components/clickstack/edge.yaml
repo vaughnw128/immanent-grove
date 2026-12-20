@@ -124,6 +124,11 @@ spec:
               field: resource["service.name"]
               value: talos
       processors:
+        filter/talos-noise:
+          error_mode: ignore
+          logs:
+            log_record:
+              - attributes["talos-service"] == "auditd"
         resource/netflow:
           attributes:
             - key: service.name
@@ -146,6 +151,7 @@ spec:
               - tcplog/talos
             processors:
               - memory_limiter
+              - filter/talos-noise
               - batch
             exporters:
               - otlphttp/clickstack
