@@ -57,7 +57,7 @@ jobs:
 
       - name: Install 1Password CLI
         if: steps.gate.outputs.skip != 'true'
-        uses: 1password/install-cli-action@v1
+        uses: 1password/install-cli-action@1a3160d5e9de1ae0803eaa08a88746f5ae3daa50 # v4
 
       - name: Tailscale
         if: steps.gate.outputs.skip != 'true'
