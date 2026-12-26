@@ -12,13 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Setup yq
-        uses: fluxcd/pkg/actions/yq@version/v0.20.0
+        uses: fluxcd/pkg/actions/yq@4bf3ea935541baf8b254aa52aeff62335b563113 # version/v0.20.0
       - name: Setup kubeconform
-        uses: fluxcd/pkg/actions/kubeconform@version/v0.20.0
+        uses: fluxcd/pkg/actions/kubeconform@4bf3ea935541baf8b254aa52aeff62335b563113 # version/v0.20.0
       - name: Setup kustomize
-        uses: fluxcd/pkg/actions/kustomize@version/v0.20.0
+        uses: fluxcd/pkg/actions/kustomize@4bf3ea935541baf8b254aa52aeff62335b563113 # version/v0.20.0
       - name: Validate manifests
         run: bash ./scripts/validate-flux.sh
 
@@ -27,9 +27,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Setup flate
-        uses: home-operations/flate/action@v0.7.3
+        uses: home-operations/flate/action@bbb6ebc344da051752dbdb1b413860ceffcfb63d # v0.7.3
       - name: Test manifests
         run: flate test --path cluster
 
@@ -38,11 +38,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
         with:
-          terraform_version: 1.17.2
+          terraform_version: v1.17.3
           terraform_wrapper: false
       - name: Check formatting
         run: terraform fmt -check -recursive -diff terraform

@@ -18,7 +18,7 @@ spec:
     spec:
       initContainers:
         - name: prepare-data
-          image: busybox:1.38
+          image: busybox:1.38@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
           command:
             - sh
             - -c
@@ -41,7 +41,7 @@ spec:
               readOnly: true
       containers:
         - name: factorio
-          image: factoriotools/factorio:2.1.25
+          image: factoriotools/factorio:2.1.26@sha256:ddf3b123a191210be3a4c5a998c9462ec901de7c180ed5689af2e64f4e1cc77f
           imagePullPolicy: Always
           env:
             - name: PUID

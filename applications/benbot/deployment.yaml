@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: benbot
-        image: "ghcr.io/benlepsch/benbot-rs:latest"
+        image: "ghcr.io/benlepsch/benbot-rs:latest@sha256:234b2b2339c239f0e99101148caf0aeb6aef5800beab79416a0385cfae6d19e0"
         imagePullPolicy: Always
         resources:
           requests:

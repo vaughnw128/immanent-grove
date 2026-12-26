@@ -114,7 +114,7 @@ spec:
           containerTemplate:
             image:
               repository: clickhouse/clickhouse-keeper
-              tag: "26.8.37.168-alpine"
+              tag: "26.8.37.168-alpine@sha256:21d7d5fb6e3e6b8307f5b6af6331884faf2d867b2a66251f9eb2bea03beddc68"
           replicas: 1
           podTemplate:
             nodeSelector:
@@ -131,7 +131,7 @@ spec:
           containerTemplate:
             image:
               repository: clickhouse/clickhouse-server
-              tag: "26.8.37.168-alpine"
+              tag: "26.8.37.168-alpine@sha256:1ce2d087a317a6e17369d2e358d496c04ba34cdf9f60593a85031218e98b60ff"
             resources:
               requests:
                 cpu: "1"

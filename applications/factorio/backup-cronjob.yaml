@@ -19,7 +19,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: restic
-              image: restic/restic:latest
+              image: restic/restic:latest@sha256:c907f4b76cf63e41517573a37b0319ff78b83db524aac3401a1cf54521d8f2a4
               imagePullPolicy: IfNotPresent
               command:
                 - sh
