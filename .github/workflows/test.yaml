@@ -29,7 +29,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup flate
-        uses: home-operations/flate/action@v0.7.3
+        uses: home-operations/flate/action@90cd40f400e6c81eda8aaac2be9766e9181790fc # v0.8.3
       - name: Test manifests
         run: flate test --path cluster
 
