@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: scalar
-          image: scalarapi/api-reference:0.6.29
+          image: scalarapi/api-reference:0.6.41@sha256:a5d306ad810f6aeb76837ac30b57973f39f675216075c94cb9c0135b5fe6cc91
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

@@ -10,7 +10,7 @@ spec:
     spec:
       reconcileStrategy: Revision
       chart: minecraft
-      version: 5.4.0
+      version: 5.4.2
       sourceRef:
         kind: HelmRepository
         name: minecraft
@@ -20,7 +20,7 @@ spec:
 
     image:
       repository: itzg/minecraft-server
-      tag: latest
+      tag: latest@sha256:44f1742d19917a45005c06ff03ff7129f754437b82b34e6571affe86f460173f
       pullPolicy: Always
 
     resources:
@@ -100,7 +100,7 @@ spec:
 
       image:
         repository: itzg/mc-backup
-        tag: latest
+        tag: latest@sha256:afd3af84dc7a9b7095687d2403898837088601f737323bbf10e0864ea3aa12b3
         pullPolicy: IfNotPresent
 
       #  wait 2 minutes before starting
