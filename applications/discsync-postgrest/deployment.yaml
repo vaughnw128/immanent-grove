@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: postgrest
-          image: postgrest/postgrest:v16.6
+          image: postgrest/postgrest:v16.6@sha256:5ce030c153500fe90ba157da4da8ba99ab51d3bc7b95e071bd0b544b67a632f7
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

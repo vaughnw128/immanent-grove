@@ -53,21 +53,21 @@ jobs:
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Install 1Password CLI
         if: steps.gate.outputs.skip != 'true'
-        uses: 1password/install-cli-action@v1
+        uses: 1password/install-cli-action@143a85f84a90555d121cde2ff5872e393a47ab9f # v1
 
       - name: Tailscale
         if: steps.gate.outputs.skip != 'true'
-        uses: tailscale/github-action@v3
+        uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3
         with:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
 
-      - uses: diggerhq/digger@vLatest
+      - uses: diggerhq/digger@85cd59db7caa3d8bf6cefe303a62c12812b0bc48 # vLatest
         if: steps.gate.outputs.skip != 'true'
         with:
           setup-terraform: true
